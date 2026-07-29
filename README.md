@@ -3,7 +3,7 @@
 <h1 align="center">Moongazing.OrionShowcase</h1>
 
 <p align="center">
-  <strong>Production-shaped banking sample integrating all six Moongazing.Orion packages.</strong><br/>
+  <strong>Production-shaped banking sample integrating the Moongazing.Orion family end-to-end.</strong><br/>
   <em>Clean Architecture, EF Core, MediatR, OpenTelemetry. One `docker compose up` away from a working stack.</em>
 </p>
 
@@ -82,7 +82,7 @@ In Swagger:
 4. `POST /api/accounts` twice to open two accounts for that customer.
 5. `POST /api/accounts/{fromId}/transfer` between them.
 
-Then in Jaeger, open the trace for that one transfer request. You will see spans from all six Orion packages alongside HTTP and EF Core spans. In Seq you will see the structured log lines from the same trace id. In Postgres you can `SELECT * FROM outbox_messages` and see the `TransferCompleted` event waiting for dispatch. This integrated trace is the central artefact this repo exists to provide.
+Then in Jaeger, open the trace for that one transfer request. You will see spans from every integrated Orion package alongside HTTP and EF Core spans. In Seq you will see the structured log lines from the same trace id. In Postgres you can `SELECT * FROM outbox_messages` and see the `TransferCompleted` event waiting for dispatch. This integrated trace is the central artefact this repo exists to provide.
 
 ## Architecture
 
@@ -116,7 +116,7 @@ Tests:
 - `OrionShowcase.Application.Tests` (43 tests, in-memory fakes for repositories/locks/idempotency; covers async uniqueness validation, OrionOnce idempotent execution, the OrionVault blind index, reader-writer writer-starvation safety, and that a transient saga timeout is not cached as a final idempotent result)
 - `OrionShowcase.IntegrationTests` (Testcontainers Postgres, real DI graph, end-to-end register/open/transfer + PII-at-rest verification)
 
-## Transfer flow (one request, six packages)
+## Transfer flow (one request, the whole stack)
 
 ```mermaid
 sequenceDiagram
