@@ -131,11 +131,24 @@ namespace Moongazing.OrionShowcase.Infrastructure.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
 
+                    b.Property<string>("EntryHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
+                    b.Property<int?>("HashKeyId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("OccurredOnUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
 
                     b.Property<string>("Snapshot")
                         .HasColumnType("text");
@@ -170,6 +183,37 @@ namespace Moongazing.OrionShowcase.Infrastructure.Persistence.Migrations
                     b.ToTable("OrionAudit_Log", (string)null);
                 });
 
+            modelBuilder.Entity("Moongazing.OrionAudit.Integrity.AuditChainAnchor", b =>
+                {
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("KeyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LatestEntryHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<long>("RowCount")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("EntityType", "EntityId", "TenantId");
+
+                    b.ToTable("OrionAudit_Chain_Anchor", (string)null);
+                });
+
             modelBuilder.Entity("Moongazing.OrionAudit.SnapshotCursor", b =>
                 {
                     b.Property<string>("EntityType")
@@ -195,6 +239,52 @@ namespace Moongazing.OrionShowcase.Infrastructure.Persistence.Migrations
                     b.ToTable("OrionAudit_Snapshot_Cursors", (string)null);
                 });
 
+            modelBuilder.Entity("Moongazing.OrionPatch.EntityFrameworkCore.DeadLetterRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("DeadLetteredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EnqueuedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FinalError")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("HeadersJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeadLetteredAtUtc")
+                        .HasDatabaseName("IX_OrionPatch_DeadLetter_DeadLetteredAt");
+
+                    b.ToTable("OrionPatch_DeadLetter", (string)null);
+                });
+
             modelBuilder.Entity("Moongazing.OrionPatch.EntityFrameworkCore.InboxRow", b =>
                 {
                     b.Property<Guid>("MessageId")
@@ -210,6 +300,51 @@ namespace Moongazing.OrionShowcase.Infrastructure.Persistence.Migrations
                     b.HasKey("MessageId", "Consumer");
 
                     b.ToTable("OrionPatch_Inbox", (string)null);
+                });
+
+            modelBuilder.Entity("Moongazing.OrionPatch.EntityFrameworkCore.OutboxArchiveRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("EnqueuedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HeadersJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ProcessedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessedAtUtc")
+                        .HasDatabaseName("IX_OrionPatch_OutboxArchive_ProcessedAt");
+
+                    b.ToTable("OrionPatch_OutboxArchive", (string)null);
                 });
 
             modelBuilder.Entity("Moongazing.OrionPatch.Models.OutboxRow", b =>
