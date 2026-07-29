@@ -22,6 +22,8 @@ public class AccountActivityPublisherTests
 
         public StreamSubscription Subscribe(string topic, string? lastEventId) => throw new NotSupportedException();
 
+        public StreamSubscription Subscribe(string topic, string? lastEventId, Func<ServerSentEvent, bool>? filter) => throw new NotSupportedException();
+
         public int Publish(string topic, ServerSentEvent evt)
         {
             Published.Add((topic, evt));
